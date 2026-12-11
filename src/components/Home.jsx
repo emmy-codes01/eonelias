@@ -296,11 +296,11 @@ function JellyGame() {
 
 /* ───────────── Typing headline ───────────── */
 
-const HEAD_LINES = ["Brands that make", "founders"];
-const HEAD_WORDS = ["inevitable.", "undeniable.", "magnetic.", "iconic."]; // last word cycles through these, then loops
+const HEAD_LINES = ["Make Your Brand A"];
+const HEAD_WORDS = ["Business asset.", "Market advantage.", "Competitive edge.", "Iconic."]; // last word cycles through these, then loops
 
 function Headline({ reduce }) {
-  const [lines, setLines] = useState(reduce ? HEAD_LINES : ["", ""]);
+  const [lines, setLines] = useState(reduce ? HEAD_LINES : HEAD_LINES.map(() => ""));
   const [word, setWord] = useState(reduce ? HEAD_WORDS[0] : "");
   const [active, setActive] = useState(0);
 
@@ -309,7 +309,8 @@ function Headline({ reduce }) {
     let dead = false;
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const jitter = (b) => b + Math.random() * 40;
-    setLines(["", ""]); setWord(""); setActive(0);
+    // FIX: one empty slot per headline line (was hard-coded ["", ""], which added a blank row)
+    setLines(HEAD_LINES.map(() => "")); setWord(""); setActive(0);
     (async () => {
       await sleep(600);
       for (let l = 0; l < HEAD_LINES.length && !dead; l++) {
@@ -320,7 +321,7 @@ function Headline({ reduce }) {
         }
         await sleep(160);
       }
-      setActive(2);
+      setActive(HEAD_LINES.length); // FIX: caret moves to the cycling-word row (was hard-coded 2)
       let i = 0;
       while (!dead) {
         const w = HEAD_WORDS[i % HEAD_WORDS.length];
@@ -396,7 +397,7 @@ export default function Home() {
           </motion.p>
           <Headline reduce={reduce} />
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7 }} className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-            <p className="max-w-md text-lg leading-relaxed text-[var(--muted)]">I'm Elias, a Designer &, and Creative partner for startups and companies. I work beside founders to sharpen what they stand for, then build an identity the market remembers and competitors can't copy.</p>
+            <p className="max-w-md text-lg leading-relaxed text-[var(--muted)]">I'm Elias, a Designer and Creative partner for startups and companies. I work beside founders to sharpen what they stand for, then build an identity the market remembers and competitors can't copy.</p>
             <Magnetic>
               <Link to="/contact" className="inline-flex items-center gap-3 rounded-full bg-[var(--fg)] py-4 pl-7 pr-5 text-base font-medium text-[var(--bg)]">
                 Start a project <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)]">↗</span>
