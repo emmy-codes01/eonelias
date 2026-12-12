@@ -297,7 +297,7 @@ function JellyGame() {
 /* ───────────── Typing headline ───────────── */
 
 const HEAD_LINES = ["Make Your Brand A"];
-const HEAD_WORDS = ["Business asset.", "Market advantage.", "Competitive edge.", "Iconic."]; // last word cycles through these, then loops
+const HEAD_WORDS = ["Business asset.", "Market advantage.", "Competitive edge."]; // last word cycles through these, then loops
 
 function Headline({ reduce }) {
   const [lines, setLines] = useState(reduce ? HEAD_LINES : HEAD_LINES.map(() => ""));

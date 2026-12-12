@@ -7,7 +7,7 @@ import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useScroll
 import Lenis from "lenis";
 
 export const spring = { type: "spring", stiffness: 260, damping: 26 };
-export const EMAIL = "eonvx3@gmail.com"; // ← your real address
+export const EMAIL = "hello@yourdomain.com"; // ← your real address
 export const haptic = (p = 10) => { try { navigator.vibrate?.(p); } catch {} };
 
 const MLink = motion.create(Link);
@@ -175,7 +175,7 @@ function Footer() {
         <p className="max-w-[28ch]">You made it to the bottom. Rare. Move your cursor across the letters.</p>
         <nav className="flex gap-5">
           <a href={`mailto:${EMAIL}`} className="underline-offset-4 hover:underline">Email</a>
-          {["", "", ""].map((l) => <a key={l} href="#" className="underline-offset-4 hover:underline">{l}</a>)}
+          {["LinkedIn", "Instagram", "Medium"].map((l) => <a key={l} href="#" className="underline-offset-4 hover:underline">{l}</a>)}
         </nav>
       </div>
       <div aria-label="Elias E." className="font-display select-none whitespace-nowrap text-center text-[clamp(5rem,21vw,23rem)] font-bold leading-[0.78] tracking-[-0.05em]">
@@ -204,6 +204,14 @@ export default function Layout({ children }) {
     return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
   });
   const toggle = () => setDark((d) => { try { localStorage.setItem("theme", d ? "light" : "dark"); } catch {} return !d; });
+
+  // Expose the theme on <html> too, so anything rendered outside <Layout> (the headshot assistant)
+  // gets the same CSS variables (--fg, --card, --glass…) instead of falling back to black text.
+  useEffect(() => {
+    const r = document.documentElement;
+    r.classList.toggle("theme-dark", dark);
+    r.classList.toggle("theme-light", !dark);
+  }, [dark]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
