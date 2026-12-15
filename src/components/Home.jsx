@@ -11,17 +11,17 @@ import PHOTO from "../assets/images/pfp2.PNG"; // path is relative to this file
 const PREVIEW_COUNT = 4; // how many projects show on the home page
 
 const SERVICES = [
-  ["Brand strategy", "Positioning, narrative and the one sentence your market repeats."],
-  ["Visual identity", "Logo, type, color and motion, drawn as one coherent system."],
-  ["Creative direction", "Campaigns, launches and the taste calls nobody else will make."],
-  ["Founder-led brand", "Your voice, your story, sharpened for decks, stages and feeds."],
+  ["Brand Strategy", "Research, market positioning, audience definition, brand messaging and a clear direction for how your business should compete and be perceived."],
+  ["Brand Identity & Design", "Strategic visual identity development, art direction and cohesive design systems. From identity elements to digital and physical applications, every design decision serves the brand and its audience."],
+  ["Creative Direction", "Creative concepts and execution for campaigns, product launches, advertising and brand communications. Turning business objectives into creative work that captures attention and drives engagement."],
+  ["Brand Communications", "Developing your brand’s voice, messaging and visual communication across websites, presentations, social media and other customer touchpoints. Making sure your business communicates clearly and consistently."],
 ];
 
 const PROCESS = [
-  ["Listen", "A working session on your market, your numbers and what the company needs to be known for. I leave with a brief you'd sign."],
-  ["Position", "I find the sharp, ownable idea. One sentence, one enemy, one promise your team can repeat without a deck."],
-  ["Design", "Name, identity, type, color, motion. Built as one system and tested on the surfaces your customers actually see."],
-  ["Launch", "Guidelines, assets and a rollout plan. Then I stay close while the brand meets the real world."],
+  ["DISCOVERY CALL", "We start with the business. Its market, audience, competitors, objectives and challenges. I get a clear understanding of where the company stands, where it wants to go and what the brand needs to achieve."],
+  ["DEEP DIVE", "I define the brand’s positioning, value proposition, messaging and direction. Every decision is grounded in the business, its audience and the space it wants to own in the market."],
+  ["DEIGN", "This is where the defined strategy takes visual form. I develop a distinctive visual identity and design system engineered around the target audience, market context and brand positioning. From visual language and art direction to digital applications, every element works together to create a consistent and recognisable brand experience."],
+  ["PROJECT DELIVERY / HANDOFF", "I bring everything together into a complete brand system: guidelines, design assets, practical applications and rollout support. The goal is to give your team the tools and direction to communicate consistently and put the brand to work across every customer touchpoint.Then I stay close while your brand meets the real world."],
 ];
 
 // PLACEHOLDER quotes — replace with real testimonials before launch.
@@ -50,53 +50,36 @@ function Avatar({ size = 28 }) {
   );
 }
 
-/* ───────────── Typing headline ───────────── */
 
-const HEAD_LINES = ["Make Your Brand A"];
-const HEAD_WORDS = ["Business asset.", "Market advantage.", "Competitive edge."]; // last row cycles through these, then loops
+/* ───────────── Headline ───────────── */
 
-function Headline({ reduce }) {
-  const [lines, setLines] = useState(reduce ? HEAD_LINES : HEAD_LINES.map(() => ""));
-  const [word, setWord] = useState(reduce ? HEAD_WORDS[0] : "");
-  const [active, setActive] = useState(0);
+// light: pure black + mid-gray   ·   dark: pure white + lighter gray
+// both grays pass 3:1 contrast, which is the large-text requirement, on their backgrounds
+const HEAD_CSS = `
+.hl{--hl-ink:#000000;--hl-soft:#76767B;color:var(--hl-ink)}
+.theme-dark .hl{--hl-ink:#FFFFFF;--hl-soft:#8E8E93}
+.hl .hl-accent{color:var(--hl-soft)}
+.hl[data-invert="true"]{color:var(--hl-soft)}
+.hl[data-invert="true"] .hl-accent{color:var(--hl-ink)}
+`;
 
-  useEffect(() => {
-    if (reduce) return undefined;
-    let dead = false;
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const jitter = (b) => b + Math.random() * 40;
-    setLines(HEAD_LINES.map(() => "")); setWord(""); setActive(0);
-    (async () => {
-      await sleep(500);
-      for (let l = 0; l < HEAD_LINES.length && !dead; l++) {
-        setActive(l);
-        for (let c = 1; c <= HEAD_LINES[l].length && !dead; c++) { setLines((p) => p.map((t, k) => (k === l ? HEAD_LINES[l].slice(0, c) : t))); await sleep(jitter(40)); }
-        await sleep(140);
-      }
-      setActive(HEAD_LINES.length);
-      let i = 0;
-      while (!dead) {
-        const w = HEAD_WORDS[i % HEAD_WORDS.length];
-        for (let c = 1; c <= w.length && !dead; c++) { setWord(w.slice(0, c)); await sleep(jitter(65)); }
-        await sleep(1900);
-        for (let c = w.length - 1; c >= 0 && !dead; c--) { setWord(w.slice(0, c)); await sleep(36); }
-        await sleep(260);
-        i++;
-      }
-    })();
-    return () => { dead = true; };
-  }, [reduce]);
-
-  const caret = (
-    <motion.span aria-hidden="true" className="ml-[0.06em] inline-block h-[0.8em] w-[0.05em] translate-y-[0.05em] bg-current"
-      animate={{ opacity: [1, 1, 0, 0] }} transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }} />
-  );
+// invert=false → strong text, gray "for ambitious Companies & Startups"
+// invert=true  → gray text, strong highlight
+function Headline({ invert = false }) {
   return (
-    <h1 aria-label={`${HEAD_LINES.join(" ")} ${HEAD_WORDS[0]}`} className="font-display text-[clamp(2rem,6.6vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.04em]">
-      {[...lines, word].map((t, i) => <span key={i} aria-hidden="true" className="block min-h-[1.02em] whitespace-nowrap">{t}{active === i && caret}</span>)}
-    </h1>
+    <>
+      <style>{HEAD_CSS}</style>
+      <h1
+        data-invert={invert}
+        className="hl max-w-full break-words font-display text-[clamp(1.9rem,6.6vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.04em]"
+      >
+        Strategy-led design{" "}
+        <span className="hl-accent">for ambitious Companies &amp; Startups</span>
+      </h1>
+    </>
   );
 }
+
 
 /* ───────────── Work preview card ───────────── */
 
@@ -279,8 +262,8 @@ function Game() {
   return (
     <div className="grid items-center gap-12 md:grid-cols-2">
       <div>
-        <Label n="06">Intermission</Label>
-        <h2 className="font-display max-w-md text-4xl font-semibold leading-[1.02] tracking-tight sm:text-5xl">One button. Hold your nerve.</h2>
+        <Label n="06">Bored? Play a little game</Label>
+        <h2 className="font-display max-w-md text-4xl font-semibold leading-[1.02] tracking-tight sm:text-5xl">Dodge some obstacles</h2>
         <p className="mt-5 max-w-sm text-[var(--muted)]">Tap, click or press space to stay airborne and slip through the gaps. Sound and vibration on.</p>
         <div className="mt-8 flex items-center gap-3">
           <div className={stat}><p className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Score</p><p className="font-display text-2xl font-semibold tabular-nums">{ui.score}</p></div>
@@ -327,7 +310,7 @@ export default function Home() {
           className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--muted)]">
           <span className="flex items-center gap-2.5 text-[var(--fg)]"><Avatar size={28} />Elias E.</span>
           <span className="hidden h-3 w-px bg-[var(--line)] sm:block" />
-          <span>Brand designer &amp; strategist</span>
+          <span>Brand • Product designer &amp; Strategist</span>
           <span className="flex items-center gap-2 sm:ml-auto">
             <span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/60" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" /></span>
             Open to new partnerships · Q1 2027
@@ -371,7 +354,7 @@ export default function Home() {
       <section id="services" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24">
         <motion.div {...reveal}>
           <Label n="02">Services</Label>
-          <h2 className="font-display max-w-xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">What I make for you.</h2>
+          <h2 className="font-display max-w-xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">What I bring to your business.</h2>
         </motion.div>
         <ul className="mt-12 grid border-l border-t border-[var(--line)] sm:grid-cols-2">
           {SERVICES.map(([title, desc], i) => (
@@ -391,7 +374,7 @@ export default function Home() {
           <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[var(--line)]">
             <img src={PHOTO} alt="Elias E." onError={(e) => (e.currentTarget.style.display = "none")} className="absolute inset-0 h-full w-full object-cover grayscale transition duration-700 hover:grayscale-0" />
           </div>
-          <p className="mt-3 text-xs text-[var(--muted)]">Elias E. — Brand designer · Creative partner · Strategist</p>
+          <p className="mt-3 text-xs text-[var(--muted)]">Elias E. ⌁ Brand · Product designer · Creative partner · Strategist</p>
         </motion.div>
         <motion.div {...reveal} className="flex flex-col justify-center">
           <Label n="03">About</Label>
@@ -401,7 +384,7 @@ export default function Home() {
             <p>I work with a small number of teams at a time, so the person you meet on the first call is the person doing the work.</p>
           </div>
           <ol className="mt-10 border-t border-[var(--line)] text-sm">
-            {["Strategy first, pixels second", "One senior hand, start to finish", "Honest feedback, early"].map((t, i) => (
+            {["Strategy before design", "Direct collaboration, from start to finish", "Clear, Honest feedback throughout"].map((t, i) => (
               <li key={t} className="flex gap-6 border-b border-[var(--line)] py-4"><span className="tabular-nums text-[var(--muted)]">0{i + 1}</span>{t}</li>
             ))}
           </ol>
@@ -412,7 +395,7 @@ export default function Home() {
       <section id="process" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24">
         <motion.div {...reveal}>
           <Label n="04">Process</Label>
-          <h2 className="font-display max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">Four steps from fuzzy to unmistakable.</h2>
+          <h2 className="font-display max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">What working together looks like</h2>
         </motion.div>
         <div ref={procRef} className="relative mt-14 grid gap-12 pt-8 md:grid-cols-4 md:gap-8">
           <div className="absolute inset-x-0 top-0 h-px bg-[var(--line)]" />
@@ -437,8 +420,9 @@ export default function Home() {
       <section id="contact" className="px-4 pb-4">
         <motion.div {...reveal} className="mx-auto max-w-6xl rounded-2xl bg-[var(--fg)] px-8 py-16 text-[var(--bg)] sm:px-14 sm:py-24">
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] opacity-60">Contact</p>
-          <h2 className="font-display mt-6 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">Let's make your brand impossible to ignore.</h2>
-          <p className="mt-6 max-w-md opacity-60">Share where the company is and where it needs to be. I'll tell you honestly whether I can help.</p>
+          <h2 className="font-display mt-6 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">Let’s talk about your next project.</h2>
+          <p className="mt-6 max-w-md opacity-60">
+Tell me about your business, what you’re working towards and where you need support. I’ll review the details and get back to you with how I can help.</p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <Magnetic strength={0.25}><Link to="/contact" className="inline-flex rounded-full bg-[var(--bg)] px-7 py-3.5 text-sm font-medium text-[var(--fg)]">Start a project</Link></Magnetic>
             <a href={`mailto:${EMAIL}`} className="inline-flex rounded-full border border-current/30 px-7 py-3.5 text-sm font-medium transition-opacity hover:opacity-70">Email me</a>
