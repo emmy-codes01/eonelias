@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap');
+.font-display{font-family:'Archivo',system-ui,sans-serif}
+.font-body{font-family:'Archivo',system-ui,sans-serif}
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@100..900&display=swap');

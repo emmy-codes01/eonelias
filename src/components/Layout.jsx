@@ -1,4 +1,4 @@
-// Layout.jsx — shared shell: theme, liquid glass, desktop nav, mobile dock, reveal footer.
+// Layout.jsx — shared shell: theme, plain-glass surfaces, flat top bar, mobile glass dock, reveal footer.
 // Install:  npm i motion lenis react-router-dom   (Tailwind v3/v4 required)
 
 import { useEffect, useRef, useState } from "react";
@@ -7,54 +7,36 @@ import { motion, AnimatePresence, useMotionValue, useMotionValueEvent, useScroll
 import Lenis from "lenis";
 
 export const spring = { type: "spring", stiffness: 260, damping: 26 };
-export const EMAIL = "hello@yourdomain.com"; // ← your real address
+export const EMAIL = "eonvx3@gmail.com"; // ← your real address
 export const haptic = (p = 10) => { try { navigator.vibrate?.(p); } catch {} };
 
 const MLink = motion.create(Link);
 
-/* ───────────── theme + liquid glass CSS ───────────── */
+/* ───────────── theme + glass CSS ───────────── */
 
-const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap');
-.font-display{font-family:'Bricolage Grotesque',system-ui,sans-serif}
-.font-body{font-family:'Instrument Sans',system-ui,sans-serif}
-.theme-light{--bg:#F4F4F1;--fg:#111214;--muted:rgba(17,18,20,.62);--line:rgba(17,18,20,.12);--card:#fff;--foot:#C4B5FD;--orb:.55;
-  --glass:linear-gradient(135deg,rgba(255,255,255,.88),rgba(236,236,247,.7));--tint:rgba(17,18,20,.06);
-  --hl:#fff;--hl2:rgba(255,255,255,.55);--shadow:rgba(30,30,70,.25);--spec:.5}
-.theme-dark{--bg:#0E0F12;--fg:#F2F2EE;--muted:rgba(242,242,238,.6);--line:rgba(242,242,238,.14);--card:#17181C;--foot:#BEF264;--orb:.38;
-  --glass:linear-gradient(135deg,rgba(62,64,78,.88),rgba(27,28,35,.76));--tint:rgba(255,255,255,.08);
-  --hl:rgba(255,255,255,.38);--hl2:rgba(255,255,255,.08);--shadow:rgba(0,0,0,.65);--spec:.22}
+export const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@100..900&display=swap');
+.font-display{font-family:'Archivo',system-ui,sans-serif}
+.font-body{font-family:'Archivo',system-ui,sans-serif}
+.theme-light{--bg:#F6F6F3;--fg:#111214;--muted:rgba(17,18,20,.6);--line:rgba(17,18,20,.1);--card:#fff;--foot:#111214;--orb:.5;
+  --glass:rgba(255,255,255,.62);--glassline:rgba(255,255,255,.75);--tint:rgba(17,18,20,.06);--shadow:rgba(20,20,40,.2)}
+.theme-dark{--bg:#0C0D0F;--fg:#F2F2EE;--muted:rgba(242,242,238,.58);--line:rgba(242,242,238,.12);--card:#15161A;--foot:#F2F2EE;--orb:.35;
+  --glass:rgba(30,31,36,.58);--glassline:rgba(255,255,255,.1);--tint:rgba(255,255,255,.07);--shadow:rgba(0,0,0,.55)}
 .theme-root,.theme-root *{transition:background-color .5s ease,border-color .5s ease,color .5s ease}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
 
-/* Liquid glass: dense tint + heavy blur (you never see what's beneath), refracted rim, coloured edge lensing */
+/* Glass: a frosted, softly tinted pane. Heavy blur so nothing shows through clearly. No gloss, no highlights, no colour hues. */
 .lg{isolation:isolate;background:var(--glass);
-  -webkit-backdrop-filter:blur(30px) saturate(210%) brightness(1.04);backdrop-filter:blur(30px) saturate(210%) brightness(1.04);
-  box-shadow:
-    inset 0 1.5px 1px var(--hl),
-    inset 0 -12px 22px -10px var(--hl2),
-    inset 10px 10px 26px -14px rgba(110,150,255,.38),
-    inset -10px -10px 26px -14px rgba(255,120,190,.32),
-    0 14px 36px -12px var(--shadow),0 2px 6px rgba(0,0,0,.08)}
-.lg:not(.absolute):not(.fixed):not(.sticky){position:relative}
-.lg::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;
-  background:conic-gradient(from 200deg,rgba(255,255,255,.95),rgba(255,255,255,0) 22%,rgba(120,170,255,.6) 48%,rgba(255,255,255,0) 68%,rgba(255,140,200,.55) 86%,rgba(255,255,255,.95));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;transition:opacity .35s;
-  background:radial-gradient(180px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,var(--spec)),transparent 62%)}
-.lg:hover::after{opacity:1}
+  -webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%);
+  border:1px solid var(--glassline);
+  box-shadow:0 12px 32px -14px var(--shadow)}
 `;
 
 /* ───────────── primitives ───────────── */
 
 export function Glass({ as = "div", className = "", children, ...rest }) {
   const M = motion[as];
-  const move = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-  return <M onPointerMove={move} className={`lg ${className}`} {...rest}>{children}</M>;
+  return <M className={`lg ${className}`} {...rest}>{children}</M>;
 }
 
 export function Magnetic({ children, strength = 0.35 }) {
@@ -78,7 +60,7 @@ function ThemeToggle({ dark, onToggle }) {
     <Glass as="button" onClick={() => { haptic(8); onToggle(); }} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark}
       initial="rest" whileTap="press" className="flex h-9 w-[68px] shrink-0 items-center rounded-full p-1">
       <motion.span layout transition={spring} variants={{ press: { scaleX: 1.35 } }} style={{ marginLeft: dark ? "auto" : 0 }}
-        className="grid h-7 w-7 place-items-center rounded-full bg-white text-[#111214] shadow-md">
+        className="grid h-7 w-7 place-items-center rounded-full bg-[var(--fg)] text-[var(--bg)]">
         {dark ? (
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
         ) : (
@@ -89,7 +71,7 @@ function ThemeToggle({ dark, onToggle }) {
   );
 }
 
-/* ───────────── mobile dock ───────────── */
+/* ───────────── mobile dock (glass) ───────────── */
 
 const Ico = ({ d }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
@@ -102,7 +84,7 @@ const DOCK = [
   { key: "contact", label: "Contact", to: "/contact", d: "M3 6h18v12H3zM3 7l9 6 9-6" },
 ];
 
-function Dock({ dark, onToggle }) {
+export function Dock({ dark, onToggle }) {
   const { pathname, hash } = useLocation();
   const active = pathname === "/" ? (hash ? hash.slice(1) : "home") : pathname.split("/")[1];
   const [hidden, setHidden] = useState(false);
@@ -120,7 +102,7 @@ function Dock({ dark, onToggle }) {
               <MLink key={it.key} to={it.to} layout transition={spring} onClick={() => haptic(8)} aria-label={it.label} aria-current={on ? "page" : undefined}
                 whileTap={{ scale: 0.9 }}
                 className={`relative flex h-11 items-center justify-center gap-1.5 rounded-full ${on ? "px-4" : "w-11"} ${on ? "text-[var(--bg)]" : "text-[var(--muted)]"}`}>
-                {on && <motion.span layoutId="dock-pill" transition={{ type: "spring", stiffness: 380, damping: 28 }} className="absolute inset-0 rounded-full bg-[var(--fg)] shadow-lg" />}
+                {on && <motion.span layoutId="dock-pill" transition={{ type: "spring", stiffness: 380, damping: 28 }} className="absolute inset-0 rounded-full bg-[var(--fg)]" />}
                 <span className="relative z-10"><Ico d={it.d} /></span>
                 <AnimatePresence initial={false}>
                   {on && (
@@ -144,51 +126,57 @@ function Dock({ dark, onToggle }) {
   );
 }
 
-/* ───────────── elastic footer ───────────── */
+/* ───────────── footer (reveal, monochrome) ───────────── */
 
 function Letter({ ch, mx }) {
   const ref = useRef(null);
-  const raw = useTransform(mx, (v) => {
+  const prox = useTransform(mx, (v) => {
     const el = ref.current;
-    if (!el) return 1;
+    if (!el) return 0;
     const r = el.getBoundingClientRect();
-    return 1 + Math.max(0, 1 - Math.abs(v - (r.left + r.width / 2)) / 260) * 0.55;
+    return Math.max(0, 1 - Math.abs(v - (r.left + r.width / 2)) / 240);
   });
-  const scaleY = useSpring(raw, { stiffness: 220, damping: 14, mass: 0.6 });
-  return <motion.span ref={ref} style={{ scaleY, transformOrigin: "50% 100%" }} className="inline-block">{ch === " " ? "\u00A0" : ch}</motion.span>;
+  const fontWeight = useSpring(useTransform(prox, (p) => 450 + p * 400), { stiffness: 200, damping: 22 });
+  return <motion.span ref={ref} style={{ fontWeight }} className="inline-block">{ch === " " ? "\u00A0" : ch}</motion.span>;
 }
 
-function Footer() {
+function Footer({ email }) {
   const mx = useMotionValue(-9999);
   const [time, setTime] = useState("");
   useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+    const tick = () => setTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
     tick();
-    const id = setInterval(tick, 1000);
+    const id = setInterval(tick, 20000);
     return () => clearInterval(id);
   }, []);
+  const link = "underline-offset-4 transition-opacity hover:underline";
   return (
     <footer onPointerMove={(e) => mx.set(e.clientX)} onPointerLeave={() => mx.set(-9999)}
-      className="fixed inset-x-0 bottom-0 z-0 flex h-[80vh] flex-col justify-between overflow-hidden px-6 pb-28 pt-8 text-[#111214] sm:pb-6"
-      style={{ background: "var(--foot)" }}>
-      <div className="flex flex-wrap items-start justify-between gap-4 text-sm font-medium">
-        <p className="max-w-[28ch]">You made it to the bottom. Rare. Move your cursor across the letters.</p>
-        <nav className="flex gap-5">
-          <a href={`mailto:${EMAIL}`} className="underline-offset-4 hover:underline">Email</a>
-          {["LinkedIn", "Instagram", "Medium"].map((l) => <a key={l} href="#" className="underline-offset-4 hover:underline">{l}</a>)}
+      className="fixed inset-x-0 bottom-0 z-0 flex h-[80vh] flex-col justify-between overflow-hidden px-6 pb-28 pt-10 text-sm sm:pb-8"
+      style={{ background: "var(--foot)", color: "var(--bg)" }}>
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-start justify-between gap-6">
+        <div>
+          <p className="font-medium">Elias E.</p>
+          <p className="mt-1 opacity-60">Brand design &amp; strategy for founders.</p>
+        </div>
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-medium">
+          <a href={`mailto:${email}`} className={link}>Email</a>
+          {["LinkedIn", "Instagram", "Medium"].map((l) => <a key={l} href="#" className={link}>{l}</a>)}
         </nav>
       </div>
-      <div aria-label="Elias E." className="font-display select-none whitespace-nowrap text-center text-[clamp(5rem,21vw,23rem)] font-bold leading-[0.78] tracking-[-0.05em]">
+
+      <div aria-label="Elias E." className="font-display mx-auto w-full max-w-[110rem] select-none whitespace-nowrap text-center text-[clamp(3rem,17vw,21rem)] leading-[0.8] tracking-[-0.05em]">
         {"Elias E.".split("").map((ch, i) => <Letter key={i} ch={ch} mx={mx} />)}
       </div>
-      <div className="flex items-end justify-between text-sm font-medium">
-        <div>
-          <p>Your time: <span className="tabular-nums">{time}</span></p>
-          <p className="opacity-60">I'm either working or asleep. Email works either way.</p>
+
+      <div className="mx-auto flex w-full max-w-6xl items-end justify-between gap-4">
+        <div className="opacity-60">
+          <p>© {new Date().getFullYear()} Elias E.</p>
+          <p>Local time {time}</p>
         </div>
-        <Glass as="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }} className="rounded-full px-5 py-3">
+        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="rounded-full border border-current/30 px-5 py-2.5 font-medium transition-opacity hover:opacity-70">
           Back to top ↑
-        </Glass>
+        </button>
       </div>
     </footer>
   );
@@ -206,7 +194,7 @@ export default function Layout({ children }) {
   const toggle = () => setDark((d) => { try { localStorage.setItem("theme", d ? "light" : "dark"); } catch {} return !d; });
 
   // Expose the theme on <html> too, so anything rendered outside <Layout> (the headshot assistant)
-  // gets the same CSS variables (--fg, --card, --glass…) instead of falling back to black text.
+  // gets the same CSS variables (--fg, --card, --glass…).
   useEffect(() => {
     const r = document.documentElement;
     r.classList.toggle("theme-dark", dark);
@@ -214,7 +202,7 @@ export default function Layout({ children }) {
   }, [dark]);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     let lenis, raf;
     try {
       lenis = new Lenis({ lerp: 0.09 });
@@ -230,31 +218,38 @@ export default function Layout({ children }) {
     return () => clearTimeout(id);
   }, [pathname, hash]);
 
+  const nav = "transition-colors hover:text-[var(--fg)]";
   return (
     <div className={`theme-root ${dark ? "theme-dark" : "theme-light"} font-body min-h-screen bg-[var(--bg)] text-[var(--fg)] antialiased selection:bg-[var(--fg)] selection:text-[var(--bg)]`}>
       <style>{CSS}</style>
 
-      {/* desktop nav */}
-      <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-        <Glass as="nav" initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...spring, delay: 0.1 }}
-          className="flex w-full max-w-3xl items-center justify-between rounded-full py-2 pl-5 pr-2 max-sm:w-auto max-sm:self-start max-sm:pr-5 max-sm:py-2.5 max-sm:mr-auto">
-          <Link to="/" className="font-display text-base font-semibold tracking-tight">Elias E.</Link>
-          <div className="hidden gap-6 text-sm text-[var(--muted)] sm:flex">
-            {[["Work", "/work"], ["About", "/#about"], ["Process", "/#process"], ["Play", "/#play"]].map(([l, h]) => (
-              <Link key={l} to={h} className="transition-colors hover:text-[var(--fg)]">{l}</Link>
-            ))}
-          </div>
-          <div className="hidden items-center gap-2 sm:flex">
+      {/* top bar: flat, hairline, softly blurred */}
+      <motion.header initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="fixed inset-x-0 top-0 z-50 border-b border-[var(--line)]"
+        style={{ background: "color-mix(in srgb, var(--bg) 80%, transparent)", WebkitBackdropFilter: "blur(18px) saturate(150%)", backdropFilter: "blur(18px) saturate(150%)" }}>
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
+          <Link to="/" className="flex items-baseline gap-3">
+            <span className="font-display text-base font-semibold tracking-tight">Elias E.</span>
+            <span className="hidden text-xs text-[var(--muted)] md:inline">Brand design &amp; strategy</span>
+          </Link>
+          <nav className="hidden items-center gap-7 text-sm text-[var(--muted)] sm:flex">
+            <Link to="/work" className={nav}>Work</Link>
+            <Link to="/#services" className={nav}>Services</Link>
+            <Link to="/#about" className={nav}>About</Link>
+            <Link to="/#play" className={nav}>Play</Link>
+            <Link to="/contact" className={nav}>Contact</Link>
+          </nav>
+          <div className="hidden items-center gap-3 sm:flex">
             <ThemeToggle dark={dark} onToggle={toggle} />
-            <Link to="/contact" className="rounded-full bg-[var(--fg)] px-4 py-2 text-sm font-medium text-[var(--bg)] transition-transform hover:scale-[1.04] active:scale-95">Start a project</Link>
+            <Link to="/contact" className="rounded-full bg-[var(--fg)] px-4 py-2 text-sm font-medium text-[var(--bg)] transition-transform hover:scale-[1.03] active:scale-95">Start a project</Link>
           </div>
-        </Glass>
-      </header>
+        </div>
+      </motion.header>
 
       <Dock dark={dark} onToggle={toggle} />
 
-      <div className="relative z-10 mb-[80vh] rounded-b-[2.5rem] bg-[var(--bg)]">{children}</div>
-      <Footer />
+      <div className="relative z-10 mb-[80vh] rounded-b-[2rem] bg-[var(--bg)]">{children}</div>
+      <Footer email={EMAIL} />
     </div>
   );
 }

@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
+import { label } from "framer-motion/client";
 
 export const MESSAGES = [
   { id: "who", text: "Hi, I'm Elias. I'm a brand designer and strategist, and I help founders look inevitable.",
@@ -27,6 +28,9 @@ export const MESSAGES = [
     ctas: [{ label: "Work with me", to: "/contact" }], only: ["/work"] },
   { id: "formhelp", text: "Tell me what you're building, pick what you need, then hit Open in email app. Nothing sends until you press send.",
     ctas: [], only: ["/contact"] },
+  // { id: "who",
+  //   ctas: [{label: }]
+  // }
 ];
 
 const KEY = "assistant-msgs";

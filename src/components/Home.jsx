@@ -1,21 +1,21 @@
-// Home.jsx — route "/"
+// Home.jsx — route "/"  ·  Clean, editorial layout: hero → work preview → services → about → process → kind words → contact → game
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import Layout, { Glass, Magnetic, spring, haptic } from "./Layout";
-import PHOTO from "../assets/images/pfp2.PNG"; // src/assets/images/pfp.jpg (path is relative to this file)
+import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
+import Layout, { Glass, Magnetic, spring, haptic, EMAIL } from "./Layout";
+import { PROJECTS } from "../Projects";
+import PHOTO from "../assets/images/pfp2.PNG"; // path is relative to this file
 
-/* ───────────── DATA (replace with your real content) ───────────── */
+/* ───────────── DATA ───────────── */
 
+const PREVIEW_COUNT = 4; // how many projects show on the home page
 
-const FOLDERS = [
-  { title: "Selected work", color: "#C4B5FD", ink: "#2E1F6B", line: "Identity systems built to scale with the company.", items: ["Brand Name One", "Brand Name Two", "Brand Name Three"] },
-  { title: "Founder partnerships", color: "#FDE047", ink: "#5A4700", line: "Embedded with the team from first pitch to public launch.", items: ["Pre-seed positioning", "Series A rebrand", "Launch campaign"] },
-  { title: "Thinking", color: "#BEF264", ink: "#2B4A00", line: "Notes on positioning, taste, and why most brands blur together.", items: ["Essays", "Talks", "Teardowns"] },
-  { title: "Say hello", color: "#FDA4AF", ink: "#6B1A2A", line: "Tell me what you're building. I reply within two working days.", items: ["Book a 20-min intro", "eonvx3@gmail.com", "LinkedIn"] },
+const SERVICES = [
+  ["Brand strategy", "Positioning, narrative and the one sentence your market repeats."],
+  ["Visual identity", "Logo, type, color and motion, drawn as one coherent system."],
+  ["Creative direction", "Campaigns, launches and the taste calls nobody else will make."],
+  ["Founder-led brand", "Your voice, your story, sharpened for decks, stages and feeds."],
 ];
-
-const MARQUEE = ["Positioning", "Identity", "Naming", "Creative direction", "Brand systems", "Launch strategy", "Narrative", "Art direction"];
 
 const PROCESS = [
   ["Listen", "A working session on your market, your numbers and what the company needs to be known for. I leave with a brief you'd sign."],
@@ -32,12 +32,14 @@ const QUOTES = [
   { q: "Clear thinking, zero fluff. Our team still uses his guidelines every week.", n: "Founder name", r: "Founder, Company" },
 ];
 
-const SERVICES = [
-  ["Brand strategy", "Positioning, narrative and the one sentence your market repeats."],
-  ["Visual identity", "Logo, type, color and motion, drawn as one coherent system."],
-  ["Creative direction", "Campaigns, launches and the taste calls nobody else will make."],
-  ["Founder-led brand", "Your voice, your story, sharpened for decks, stages and feeds."],
-];
+const EASE = [0.16, 1, 0.3, 1];
+const reveal = { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.8, ease: EASE } };
+
+const Label = ({ n, children }) => (
+  <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
+    <span className="tabular-nums">{n}</span><span className="h-px w-8 bg-[var(--line)]" />{children}
+  </p>
+);
 
 function Avatar({ size = 28 }) {
   const [ok, setOk] = useState(true);
@@ -48,51 +50,115 @@ function Avatar({ size = 28 }) {
   );
 }
 
-/* ───────────── Folder ───────────── */
+/* ───────────── Typing headline ───────────── */
 
-function Folder({ f }) {
-  const [hover, setHover] = useState(false);
-  const [tap, setTap] = useState(false);
-  const state = hover || tap ? "open" : "rest";
+const HEAD_LINES = ["Make Your Brand A"];
+const HEAD_WORDS = ["Business asset.", "Market advantage.", "Competitive edge."]; // last row cycles through these, then loops
+
+function Headline({ reduce }) {
+  const [lines, setLines] = useState(reduce ? HEAD_LINES : HEAD_LINES.map(() => ""));
+  const [word, setWord] = useState(reduce ? HEAD_WORDS[0] : "");
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    if (reduce) return undefined;
+    let dead = false;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const jitter = (b) => b + Math.random() * 40;
+    setLines(HEAD_LINES.map(() => "")); setWord(""); setActive(0);
+    (async () => {
+      await sleep(500);
+      for (let l = 0; l < HEAD_LINES.length && !dead; l++) {
+        setActive(l);
+        for (let c = 1; c <= HEAD_LINES[l].length && !dead; c++) { setLines((p) => p.map((t, k) => (k === l ? HEAD_LINES[l].slice(0, c) : t))); await sleep(jitter(40)); }
+        await sleep(140);
+      }
+      setActive(HEAD_LINES.length);
+      let i = 0;
+      while (!dead) {
+        const w = HEAD_WORDS[i % HEAD_WORDS.length];
+        for (let c = 1; c <= w.length && !dead; c++) { setWord(w.slice(0, c)); await sleep(jitter(65)); }
+        await sleep(1900);
+        for (let c = w.length - 1; c >= 0 && !dead; c--) { setWord(w.slice(0, c)); await sleep(36); }
+        await sleep(260);
+        i++;
+      }
+    })();
+    return () => { dead = true; };
+  }, [reduce]);
+
+  const caret = (
+    <motion.span aria-hidden="true" className="ml-[0.06em] inline-block h-[0.8em] w-[0.05em] translate-y-[0.05em] bg-current"
+      animate={{ opacity: [1, 1, 0, 0] }} transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }} />
+  );
   return (
-    <motion.article animate={state} initial="rest" onHoverStart={() => setHover(true)} onHoverEnd={() => setHover(false)}
-      onClick={() => { haptic(6); setTap((v) => !v); }}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setTap((v) => !v))}
-      onBlur={() => setTap(false)} whileTap={{ scale: 0.985 }} tabIndex={0} role="button" aria-expanded={state === "open"}
-      className="relative h-[19rem] cursor-pointer rounded-[2rem] outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)]"
-      style={{ perspective: 900 }}>
-      <div className="absolute inset-0 rounded-[2rem]" style={{ background: f.color, filter: "brightness(.92)" }} />
-      <div className="absolute -top-3 left-0 h-10 w-1/2 rounded-t-[1.5rem]" style={{ background: f.color, filter: "brightness(.92)" }} />
-      <div className="absolute inset-x-4 bottom-0 top-5">
-        {f.items.map((item, i) => (
-          <motion.div key={item} variants={{ rest: { y: i * 22, rotate: 0 }, open: { y: i * 22 - 48 - i * 6, rotate: (i - 1) * 1.8 } }}
-            transition={{ ...spring, delay: i * 0.03 }}
-            className="absolute inset-x-0 rounded-2xl bg-white/95 px-4 py-3 text-[13px] font-medium text-[#111214] shadow-[0_6px_18px_-8px_rgba(0,0,0,.3)]"
-            style={{ top: 0, zIndex: i + 1 }}>{item}</motion.div>
-        ))}
-      </div>
-      <motion.div variants={{ rest: { rotateX: 0 }, open: { rotateX: -9 } }} transition={spring}
-        style={{ background: f.color, transformOrigin: "bottom", zIndex: 10 }}
-        className="absolute inset-x-0 bottom-0 flex h-[58%] flex-col justify-end rounded-[2rem] p-6">
-        <h3 className="font-display text-2xl font-semibold tracking-tight" style={{ color: f.ink }}>{f.title}</h3>
-        <p className="mt-1.5 max-w-[26ch] text-sm leading-snug" style={{ color: f.ink, opacity: 0.75 }}>{f.line}</p>
-      </motion.div>
-    </motion.article>
+    <h1 aria-label={`${HEAD_LINES.join(" ")} ${HEAD_WORDS[0]}`} className="font-display text-[clamp(2rem,6.6vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.04em]">
+      {[...lines, word].map((t, i) => <span key={i} aria-hidden="true" className="block min-h-[1.02em] whitespace-nowrap">{t}{active === i && caret}</span>)}
+    </h1>
   );
 }
 
-/* ───────────── Game: Jelly hop (just for fun) ───────────── */
+/* ───────────── Work preview card ───────────── */
 
-const GW = 360, GH = 520, PW = 58, BX = 96;
-const PILLARS = ["#C4B5FD", "#BEF264", "#FDA4AF", "#7DD3FC"];
+function WorkCard({ p, i }) {
+  return (
+    <motion.div {...reveal} transition={{ ...reveal.transition, delay: (i % 2) * 0.08 }}>
+      <Link to="/work" className="group block" aria-label={`${p.name}, ${p.tag}, ${p.year}`} onClick={() => haptic(6)}>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl" style={{ background: p.color }}>
+          {p.cover ? (
+            <img src={p.cover} alt={`${p.name} cover`} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+          ) : (
+            <span className="absolute inset-0 grid place-items-center font-display text-3xl font-semibold tracking-tight" style={{ color: p.ink }}>{p.name}</span>
+          )}
+          <span aria-hidden="true" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)] opacity-0 transition-all duration-300 group-hover:opacity-100">↗</span>
+        </div>
+        <div className="mt-4 flex items-baseline justify-between gap-4">
+          <h3 className="font-display text-xl font-semibold tracking-tight">{p.name}</h3>
+          <span className="shrink-0 text-xs text-[var(--muted)]">{p.tag} · {p.year}</span>
+        </div>
+        <p className="mt-1 text-sm text-[var(--muted)]">{p.blurb}</p>
+      </Link>
+    </motion.div>
+  );
+}
+
+/* ───────────── Testimonials ───────────── */
+
+function Quotes() {
+  const [i, setI] = useState(0);
+  const n = QUOTES.length;
+  const go = (d) => { haptic(6); setI((v) => (v + d + n) % n); };
+  const q = QUOTES[i];
+  return (
+    <div tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }} className="outline-none" aria-roledescription="carousel">
+      <div className="min-h-[15rem] sm:min-h-[13rem]">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.figure key={i} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.4, ease: EASE }}>
+            <blockquote className="font-display max-w-3xl text-2xl font-medium leading-[1.25] tracking-tight sm:text-4xl">“{q.q}”</blockquote>
+            <figcaption className="mt-6 text-sm"><span className="font-medium">{q.n}</span><span className="text-[var(--muted)]">  ·  {q.r}</span></figcaption>
+          </motion.figure>
+        </AnimatePresence>
+      </div>
+      <div className="mt-8 flex items-center gap-4">
+        <span className="text-xs tabular-nums text-[var(--muted)]">{String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+        <span className="h-px flex-1 bg-[var(--line)]" />
+        {[["←", -1, "Previous"], ["→", 1, "Next"]].map(([s, d, l]) => (
+          <motion.button key={l} type="button" onClick={() => go(d)} aria-label={`${l} testimonial`} whileTap={{ scale: 0.92 }}
+            className="grid h-11 w-11 place-items-center rounded-full border border-[var(--line)] transition-colors hover:bg-[var(--fg)] hover:text-[var(--bg)]">{s}</motion.button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── Game: one-button, monochrome ───────────── */
+
+const GW = 360, GH = 520, PW = 44, BX = 96;
 const SCALE = [261.63, 293.66, 329.63, 392, 440];
 const noteHz = (n) => SCALE[n % 5] * 2 ** (Math.floor(n / 5) % 3);
-const fresh = () => ({
-  y: GH / 2, vy: 0, t: 0, pipes: [], dist: 0, n: 0, score: 0, playing: false, dead: false, parts: [], shake: 0,
-  clouds: Array.from({ length: 5 }, (_, i) => ({ x: Math.random() * GW, y: 40 + i * 90 + Math.random() * 30, s: 0.6 + Math.random() * 0.9, v: 8 + Math.random() * 14 })),
-});
+const fresh = () => ({ y: GH / 2, vy: 0, t: 0, pipes: [], dist: 0, score: 0, playing: false, dead: false, parts: [], shake: 0 });
 
-function JellyGame() {
+function Game() {
   const cv = useRef(null);
   const g = useRef(fresh());
   const audio = useRef(null);
@@ -100,16 +166,14 @@ function JellyGame() {
   const [ui, setUi] = useState({ status: "idle", score: 0, best: 0 });
   const [mute, setMute] = useState(false);
 
-  useEffect(() => {
-    try { const b = +localStorage.getItem("jelly-best"); if (b) setUi((u) => ({ ...u, best: b })); } catch {}
-  }, []);
+  useEffect(() => { try { const b = +localStorage.getItem("hop-best"); if (b) setUi((u) => ({ ...u, best: b })); } catch {} }, []);
 
   const ctx = () => {
     if (!audio.current) { try { audio.current = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
     audio.current?.state === "suspended" && audio.current.resume();
     return audio.current;
   };
-  const tone = (f, d = 0.12, type = "sine", v = 0.12, when = 0, to) => {
+  const tone = (f, d = 0.12, type = "sine", v = 0.1, when = 0, to) => {
     if (muted.current) return;
     const a = ctx(); if (!a) return;
     const o = a.createOscillator(), gn = a.createGain(), t = a.currentTime + when;
@@ -118,26 +182,19 @@ function JellyGame() {
     gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(gn).connect(a.destination); o.start(t); o.stop(t + d + 0.03);
   };
-
-  const burst = (s, x, y, n, colors) => {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 180;
-      s.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: 1, c: colors[i % colors.length] });
-    }
+  const burst = (s, x, y, n) => {
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = 50 + Math.random() * 150; s.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 1 }); }
   };
 
   const flap = () => {
     const s = g.current;
     if (!s.playing || s.dead) return;
-    s.vy = -430;
-    tone(380, 0.09, "sine", 0.1, 0, 640); haptic(5);
-    burst(s, BX - 10, s.y + 8, 3, ["#fff"]);
+    s.vy = -430; tone(340, 0.09, "sine", 0.07, 0, 520); haptic(5);
   };
-
   const start = useCallback(() => {
     g.current = { ...fresh(), playing: true, vy: -300, dist: 120 };
     setUi((u) => ({ ...u, status: "play", score: 0 }));
-    ctx(); tone(523, 0.1, "sine", 0.1); tone(784, 0.14, "sine", 0.09, 0.08); haptic(10);
+    ctx(); tone(440, 0.1); tone(660, 0.14, "sine", 0.08, 0.08); haptic(10);
     cv.current?.focus({ preventScroll: true });
   }, []);
 
@@ -153,97 +210,61 @@ function JellyGame() {
     const rr = (px, py, w, h, r, fill) => { x.beginPath(); x.roundRect(px, py, w, h, r); x.fillStyle = fill; x.fill(); };
 
     const die = (s) => {
-      s.dead = true; s.playing = false; s.shake = 14; s.vy = -260;
-      tone(220, 0.5, "sawtooth", 0.14, 0, 45); tone(110, 0.4, "square", 0.08, 0.05, 40); haptic([60, 40, 100]);
-      burst(s, BX, s.y, 18, ["#FDE047", "#FB923C", "#fff"]);
+      s.dead = true; s.playing = false; s.shake = 10; s.vy = -200;
+      tone(180, 0.5, "triangle", 0.12, 0, 50); haptic([60, 40, 100]); burst(s, BX, s.y, 16);
       const score = s.score;
-      setUi((u) => { const best = Math.max(u.best, score); try { localStorage.setItem("jelly-best", best); } catch {} return { ...u, status: "over", score, best }; });
+      setUi((u) => { const best = Math.max(u.best, score); try { localStorage.setItem("hop-best", best); } catch {} return { ...u, status: "over", score, best }; });
     };
 
     const frame = (now) => {
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
-      const s = g.current;
-      s.t += dt;
-      const gap = Math.max(122, 168 - s.score * 1.6);
+      const s = g.current; s.t += dt;
+      const gap = Math.max(124, 170 - s.score * 1.6);
 
       if (s.playing && !s.dead) {
         s.vy += 1500 * dt; s.y += s.vy * dt;
         const spd = 150 + Math.min(s.score, 40) * 3.5;
         s.dist += spd * dt;
-        if (s.dist >= 215) { s.dist = 0; s.pipes.push({ x: GW + 10, gy: 150 + Math.random() * (GH - 300), c: s.n++ % PILLARS.length, passed: false }); }
+        if (s.dist >= 215) { s.dist = 0; s.pipes.push({ x: GW + 10, gy: 150 + Math.random() * (GH - 300), passed: false }); }
         s.pipes.forEach((p) => { p.x -= spd * dt; });
         s.pipes = s.pipes.filter((p) => p.x > -PW - 20);
-        if (s.y < 16) { s.y = 16; s.vy = 0; }
+        if (s.y < 14) { s.y = 14; s.vy = 0; }
+        if (Math.random() < 0.6) s.parts.push({ x: BX - 8, y: s.y + (Math.random() - 0.5) * 6, vx: -40, vy: 0, life: 0.6 });
         for (const p of s.pipes) {
-          if (!p.passed && p.x + PW < BX - 14) {
+          if (!p.passed && p.x + PW < BX - 12) {
             p.passed = true; s.score++;
-            tone(noteHz(s.score) * 2, 0.16, "triangle", 0.12); haptic(7);
-            burst(s, BX, s.y, 6, [PILLARS[p.c], "#fff"]);
-            if (s.score % 10 === 0) { [0, 1, 2, 3].forEach((k) => tone(noteHz(k * 2) * 2, 0.2, "sine", 0.1, k * 0.07)); haptic([15, 30, 15, 30, 25]); burst(s, BX, s.y, 24, PILLARS); }
+            tone(noteHz(s.score) * 2, 0.16, "triangle", 0.08); haptic(7);
             setUi((u) => ({ ...u, score: s.score }));
           }
-          if (BX + 14 > p.x && BX - 14 < p.x + PW && (s.y - 14 < p.gy - gap / 2 || s.y + 14 > p.gy + gap / 2)) { die(s); break; }
+          if (BX + 11 > p.x && BX - 11 < p.x + PW && (s.y - 11 < p.gy - gap / 2 || s.y + 11 > p.gy + gap / 2)) { die(s); break; }
         }
-        if (s.y > GH - 16 && !s.dead) die(s);
-      } else if (s.dead) {
-        s.vy += 1500 * dt; s.y += s.vy * dt;
-      } else {
-        s.y = GH / 2 + Math.sin(s.t * 3) * 10; s.vy = Math.cos(s.t * 3) * 120;
-      }
+        if (s.y > GH - 14 && !s.dead) die(s);
+      } else if (s.dead) { s.vy += 1500 * dt; s.y += s.vy * dt; }
+      else { s.y = GH / 2 + Math.sin(s.t * 2.4) * 10; }
       s.shake *= 0.88;
 
-      x.save();
-      x.clearRect(0, 0, GW, GH);
+      x.save(); x.clearRect(0, 0, GW, GH);
       if (s.shake > 0.3) x.translate((Math.random() - 0.5) * s.shake, (Math.random() - 0.5) * s.shake);
 
-      // clouds
-      s.clouds.forEach((cl) => {
-        cl.x -= cl.v * dt; if (cl.x < -90) cl.x = GW + 90;
-        x.globalAlpha = 0.07; x.fillStyle = fg;
-        [[0, 0, 34], [28, 6, 26], [-28, 8, 24]].forEach(([dx, dy, r]) => { x.beginPath(); x.ellipse(cl.x + dx * cl.s, cl.y + dy * cl.s, r * cl.s * 1.3, r * cl.s * 0.8, 0, 0, 7); x.fill(); });
-        x.globalAlpha = 1;
-      });
-
-      // pillars
+      x.globalAlpha = 0.92;
       s.pipes.forEach((p) => {
-        const col = PILLARS[p.c], top = p.gy - gap / 2, bot = p.gy + gap / 2;
-        rr(p.x, -20, PW, top + 20, [0, 0, 16, 16], col);
-        rr(p.x, bot, PW, GH - bot + 20, [16, 16, 0, 0], col);
-        x.globalAlpha = 0.12; x.fillStyle = "#000";
-        rr(p.x + PW - 12, -20, 12, top + 20, [0, 0, 16, 0], "#000"); rr(p.x + PW - 12, bot, 12, GH - bot + 20, [16, 0, 0, 0], "#000");
-        x.globalAlpha = 0.35; rr(p.x + 8, -20, 6, top + 12, 3, "#fff"); rr(p.x + 8, bot + 8, 6, GH - bot, 3, "#fff");
-        x.globalAlpha = 1;
+        const top = p.gy - gap / 2, bot = p.gy + gap / 2;
+        rr(p.x, -20, PW, top + 20, [0, 0, 6, 6], fg); rr(p.x, bot, PW, GH - bot + 20, [6, 6, 0, 0], fg);
       });
+      x.globalAlpha = 1;
 
-      // particles
       s.parts = s.parts.filter((q) => {
-        q.vy += 600 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt * 1.8;
-        x.globalAlpha = Math.max(0, q.life); x.fillStyle = q.c;
-        x.beginPath(); x.arc(q.x, q.y, 3 + q.life * 2, 0, 7); x.fill(); x.globalAlpha = 1;
+        q.vy += 400 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt * 1.6;
+        x.globalAlpha = Math.max(0, q.life) * 0.5; x.fillStyle = fg; x.fillRect(q.x, q.y, 3, 3); x.globalAlpha = 1;
         return q.life > 0;
       });
 
-      // jelly
-      const sq = Math.min(Math.abs(s.vy) / 2200, 0.2);
-      x.save();
-      x.translate(BX, s.y);
-      x.rotate(s.dead ? s.t * 8 : Math.max(-0.45, Math.min(0.85, s.vy / 900)));
-      x.scale(1 - sq * (s.vy < 0 ? 0 : 0.6) + (s.vy < 0 ? sq : 0), 1 + sq * (s.vy < 0 ? 0.8 : -0.5));
-      const gr = x.createLinearGradient(0, -18, 0, 18); gr.addColorStop(0, "#FDE047"); gr.addColorStop(1, "#FB923C");
-      x.fillStyle = gr; x.beginPath(); x.ellipse(0, 0, 19, 17, 0, 0, 7); x.fill();
-      x.fillStyle = "rgba(255,255,255,.6)"; x.beginPath(); x.ellipse(-7, -9, 6, 3.5, -0.5, 0, 7); x.fill();
-      const blink = s.t % 3.4 < 0.12;
-      x.fillStyle = "#fff"; x.strokeStyle = "#1a1a1a"; x.lineWidth = 2;
-      [4, 12].forEach((ex) => {
-        if (blink || s.dead) { x.beginPath(); x.moveTo(ex - 3, -3); x.lineTo(ex + 3, -1); x.stroke(); if (s.dead) { x.beginPath(); x.moveTo(ex - 3, -1); x.lineTo(ex + 3, -3); x.stroke(); } }
-        else { x.beginPath(); x.arc(ex, -3, 4.2, 0, 7); x.fill(); x.fillStyle = "#1a1a1a"; x.beginPath(); x.arc(ex + 1.2, -3 + Math.max(-1, Math.min(1.5, s.vy / 400)), 2, 0, 7); x.fill(); x.fillStyle = "#fff"; }
-      });
-      x.beginPath(); x.arc(9, 6, s.dead ? 3 : 2.5, s.dead ? Math.PI : 0, s.dead ? 0 : Math.PI); x.stroke();
-      x.restore();
+      x.fillStyle = fg; x.beginPath(); x.arc(BX, s.y, 11, 0, 7); x.fill();
+      x.strokeStyle = fg; x.globalAlpha = 0.25 + 0.1 * Math.sin(s.t * 5); x.lineWidth = 1.5; x.beginPath(); x.arc(BX, s.y, 17, 0, 7); x.stroke(); x.globalAlpha = 1;
 
       if (s.playing || s.dead) {
-        x.fillStyle = fg; x.globalAlpha = 0.85; x.textAlign = "center"; x.textBaseline = "top";
-        x.font = "700 54px 'Bricolage Grotesque', system-ui, sans-serif"; x.fillText(String(s.score), GW / 2, 18); x.globalAlpha = 1;
+        x.fillStyle = fg; x.globalAlpha = 0.9; x.textAlign = "center"; x.textBaseline = "top";
+        x.font = "600 52px 'Archivo', system-ui, sans-serif"; x.fillText(String(s.score), GW / 2, 18); x.globalAlpha = 1;
       }
       x.restore();
       raf = requestAnimationFrame(frame);
@@ -252,40 +273,36 @@ function JellyGame() {
     return () => { cancelAnimationFrame(raf); mo.disconnect(); };
   }, []);
 
-  const onKey = (e) => {
-    if (["Space", "ArrowUp", "Enter"].includes(e.code)) { e.preventDefault(); ui.status === "play" ? flap() : start(); }
-  };
+  const onKey = (e) => { if (["Space", "ArrowUp", "Enter"].includes(e.code)) { e.preventDefault(); ui.status === "play" ? flap() : start(); } };
+  const stat = "rounded-xl border border-[var(--line)] px-5 py-3";
 
   return (
-    <div className="grid items-center gap-10 md:grid-cols-2">
+    <div className="grid items-center gap-12 md:grid-cols-2">
       <div>
-        <h2 className="font-display max-w-md text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">You made it this far. Take a break.</h2>
-        <p className="mt-4 max-w-sm text-[var(--muted)]">
-          Meet Jelly. It has one move and zero sense of self-preservation. Tap, click or press space to hop through the gaps.
-        </p>
-        <div className="mt-6 flex items-center gap-3">
-          <Glass className="rounded-2xl px-5 py-3"><p className="text-xs text-[var(--muted)]">Score</p><p className="font-display text-2xl font-semibold tabular-nums">{ui.score}</p></Glass>
-          <Glass className="rounded-2xl px-5 py-3"><p className="text-xs text-[var(--muted)]">Best</p><p className="font-display text-2xl font-semibold tabular-nums">{ui.best}</p></Glass>
-          <Glass as="button" onClick={() => { muted.current = !muted.current; setMute(muted.current); haptic(6); }} aria-pressed={mute} aria-label={mute ? "Unmute sound" : "Mute sound"}
-            whileTap={{ scale: 0.92 }} className="ml-auto grid h-12 w-12 place-items-center rounded-full">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <Label n="06">Intermission</Label>
+        <h2 className="font-display max-w-md text-4xl font-semibold leading-[1.02] tracking-tight sm:text-5xl">One button. Hold your nerve.</h2>
+        <p className="mt-5 max-w-sm text-[var(--muted)]">Tap, click or press space to stay airborne and slip through the gaps. Sound and vibration on.</p>
+        <div className="mt-8 flex items-center gap-3">
+          <div className={stat}><p className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Score</p><p className="font-display text-2xl font-semibold tabular-nums">{ui.score}</p></div>
+          <div className={stat}><p className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Best</p><p className="font-display text-2xl font-semibold tabular-nums">{ui.best}</p></div>
+          <button type="button" onClick={() => { muted.current = !muted.current; setMute(muted.current); haptic(6); }} aria-pressed={mute} aria-label={mute ? "Unmute sound" : "Mute sound"}
+            className="ml-auto grid h-12 w-12 place-items-center rounded-full border border-[var(--line)] transition-colors hover:bg-[var(--fg)] hover:text-[var(--bg)]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 5 6 9H3v6h3l5 4z" />{mute ? <path d="m16 9 5 6M21 9l-5 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
             </svg>
-          </Glass>
+          </button>
         </div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-[22.5rem] overflow-hidden rounded-[2rem] border border-[var(--line)] bg-[var(--card)]">
+      <div className="relative mx-auto w-full max-w-[22.5rem] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)]">
         <canvas ref={cv} tabIndex={0} onPointerDown={() => ui.status === "play" && flap()} onKeyDown={onKey}
-          aria-label="Jelly hop game. Press space or tap to hop." className="block w-full touch-none select-none outline-none" style={{ aspectRatio: `${GW} / ${GH}` }} />
+          aria-label="One-button game. Press space or tap to stay airborne." className="block w-full touch-none select-none outline-none" style={{ aspectRatio: `${GW} / ${GH}` }} />
         {ui.status !== "play" && (
-          <div className="absolute inset-0 grid place-items-end p-5">
-            <Glass className="w-full rounded-[1.75rem] p-6 text-center" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring}>
-              <h3 className="font-display text-2xl font-semibold tracking-tight">{ui.status === "over" ? (ui.score ? `${ui.score} gates. Not bad.` : "Zero. Bold strategy.") : "Jelly hop"}</h3>
-              <p className="mt-1.5 text-sm text-[var(--muted)]">{ui.status === "over" ? (ui.score >= ui.best && ui.score > 0 ? "That's a new personal best." : "Jelly bounced back. Want another go?") : "Tap to hop. Sound and vibration on."}</p>
-              <button onClick={start} className="mt-4 rounded-full bg-[var(--fg)] px-6 py-3 text-sm font-medium text-[var(--bg)] transition-transform hover:scale-105 active:scale-95">
-                {ui.status === "over" ? "Hop again" : "Start hopping"}
-              </button>
+          <div className="absolute inset-0 grid place-items-end p-4">
+            <Glass className="w-full rounded-2xl p-5 text-center" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring}>
+              <h3 className="font-display text-xl font-semibold tracking-tight">{ui.status === "over" ? (ui.score ? `${ui.score} cleared.` : "Zero. Try again.") : "Ready when you are."}</h3>
+              <p className="mt-1 text-sm text-[var(--muted)]">{ui.status === "over" ? (ui.score >= ui.best && ui.score > 0 ? "A new personal best." : "One more run?") : "Tap to start."}</p>
+              <button onClick={start} className="mt-4 rounded-full bg-[var(--fg)] px-6 py-2.5 text-sm font-medium text-[var(--bg)] transition-transform hover:scale-105 active:scale-95">{ui.status === "over" ? "Play again" : "Start"}</button>
             </Glass>
           </div>
         )}
@@ -294,222 +311,144 @@ function JellyGame() {
   );
 }
 
-/* ───────────── Typing headline ───────────── */
-
-const HEAD_LINES = ["Make Your Brand A"];
-const HEAD_WORDS = ["Business asset.", "Market advantage.", "Competitive edge."]; // last word cycles through these, then loops
-
-function Headline({ reduce }) {
-  const [lines, setLines] = useState(reduce ? HEAD_LINES : HEAD_LINES.map(() => ""));
-  const [word, setWord] = useState(reduce ? HEAD_WORDS[0] : "");
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    if (reduce) return;
-    let dead = false;
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const jitter = (b) => b + Math.random() * 40;
-    // FIX: one empty slot per headline line (was hard-coded ["", ""], which added a blank row)
-    setLines(HEAD_LINES.map(() => "")); setWord(""); setActive(0);
-    (async () => {
-      await sleep(600);
-      for (let l = 0; l < HEAD_LINES.length && !dead; l++) {
-        setActive(l);
-        for (let c = 1; c <= HEAD_LINES[l].length && !dead; c++) {
-          setLines((p) => p.map((t, i) => (i === l ? HEAD_LINES[l].slice(0, c) : t)));
-          await sleep(jitter(45));
-        }
-        await sleep(160);
-      }
-      setActive(HEAD_LINES.length); // FIX: caret moves to the cycling-word row (was hard-coded 2)
-      let i = 0;
-      while (!dead) {
-        const w = HEAD_WORDS[i % HEAD_WORDS.length];
-        for (let c = 1; c <= w.length && !dead; c++) { setWord(w.slice(0, c)); await sleep(jitter(70)); }
-        await sleep(1900);
-        for (let c = w.length - 1; c >= 0 && !dead; c--) { setWord(w.slice(0, c)); await sleep(38); }
-        await sleep(280);
-        i++;
-      }
-    })();
-    return () => { dead = true; };
-  }, [reduce]);
-
-  const caret = (
-    <motion.span aria-hidden="true" className="ml-[0.06em] inline-block h-[0.82em] w-[0.055em] translate-y-[0.06em] rounded-full bg-current"
-      animate={{ opacity: [1, 1, 0, 0] }} transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }} />
-  );
-  const texts = [...lines, word];
-
-  return (
-    <h1 aria-label={`${HEAD_LINES.join(" ")} ${HEAD_WORDS[0]}`}
-      className="font-display text-[clamp(2.75rem,8.4vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.035em]">
-      {texts.map((t, i) => (
-        <span key={i} aria-hidden="true" className="block min-h-[1.02em] whitespace-nowrap">
-          {t}{active === i && caret}
-        </span>
-      ))}
-    </h1>
-  );
-}
-
 /* ───────────── Page ───────────── */
 
 export default function Home() {
   const reduce = useReducedMotion();
-  const heroRef = useRef(null);
   const procRef = useRef(null);
-  const quoteBox = useRef(null);
-  const quoteRow = useRef(null);
-  const [dragW, setDragW] = useState(0);
-
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const headY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -80]);
-  const headOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
-  const { scrollYProgress: pp } = useScroll({ target: procRef, offset: ["start 65%", "end 70%"] });
-
-  useEffect(() => {
-    const m = () => setDragW(Math.max(0, quoteRow.current.scrollWidth - quoteBox.current.clientWidth));
-    m(); window.addEventListener("resize", m);
-    return () => window.removeEventListener("resize", m);
-  }, []);
-
-  const reveal = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: 0.7 } };
+  const { scrollYProgress: pp } = useScroll({ target: procRef, offset: ["start 80%", "end 55%"] });
+  const preview = PROJECTS.slice(0, PREVIEW_COUNT);
 
   return (
     <Layout>
-      {/* hero */}
-      <section ref={heroRef} className="relative mx-auto flex min-h-[94vh] max-w-5xl flex-col justify-center px-6 pb-16 pt-32">
-        <div className="pointer-events-none absolute inset-0" style={{ opacity: "var(--orb)" }} aria-hidden="true">
-          {[["#C4B5FD", "-left-10 top-24", 90], ["#FDE047", "right-0 top-10", -70], ["#FDA4AF", "right-1/4 bottom-4", 60]].map(([c, pos, d], i) => (
-            <motion.div key={i} className={`absolute h-72 w-72 rounded-full blur-3xl ${pos}`} style={{ background: c }}
-              animate={reduce ? undefined : { x: [0, d, 0], y: [0, -d / 2, 0] }} transition={{ duration: 14 + i * 3, repeat: Infinity, ease: "easeInOut" }} />
-          ))}
-        </div>
-        <motion.div style={{ y: headY, opacity: headOpacity }} className="relative z-10">
-          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6 }}
-            className="lg mb-8 inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-sm text-[var(--muted)]">
-            <span className="relative">
-              <Avatar size={30} />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white/80" /></span>
-            </span>
-            Open to new partnerships in Q1 2027
-          </motion.p>
-          <Headline reduce={reduce} />
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7 }} className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-            <p className="max-w-md text-lg leading-relaxed text-[var(--muted)]">I'm Elias, a Designer and Creative partner for startups and companies. I work beside founders to sharpen what they stand for, then build an identity the market remembers and competitors can't copy.</p>
-            <Magnetic>
-              <Link to="/contact" className="inline-flex items-center gap-3 rounded-full bg-[var(--fg)] py-4 pl-7 pr-5 text-base font-medium text-[var(--bg)]">
-                Start a project <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)]">↗</span>
+      {/* hero: compact, so work is visible almost immediately */}
+      <section className="mx-auto max-w-6xl px-6 pb-14 pt-28 sm:pt-32">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15, duration: 0.7 }}
+          className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--muted)]">
+          <span className="flex items-center gap-2.5 text-[var(--fg)]"><Avatar size={28} />Elias E.</span>
+          <span className="hidden h-3 w-px bg-[var(--line)] sm:block" />
+          <span>Brand designer &amp; strategist</span>
+          <span className="flex items-center gap-2 sm:ml-auto">
+            <span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/60" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" /></span>
+            Open to new partnerships · Q1 2027
+          </span>
+        </motion.div>
+
+        <Headline reduce={reduce} />
+
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8, ease: EASE }}
+          className="mt-8 grid gap-6 md:grid-cols-[1.3fr_1fr] md:items-end">
+          <p className="max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">I'm Elias, a designer and creative partner for startups and companies. I work beside founders to sharpen what they stand for, then build an identity the market remembers and competitors can't copy.</p>
+          <div className="flex items-center gap-6 md:justify-end">
+            <a href="#work" className="text-sm font-medium underline underline-offset-4">See the work ↓</a>
+            <Magnetic strength={0.25}>
+              <Link to="/contact" className="inline-flex items-center gap-3 rounded-full bg-[var(--fg)] py-3.5 pl-6 pr-4 text-sm font-medium text-[var(--bg)]">
+                Start a project <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)]">↗</span>
               </Link>
             </Magnetic>
-          </motion.div>
+          </div>
         </motion.div>
       </section>
 
-      {/* marquee */}
-      <div className="overflow-hidden border-y border-[var(--line)] py-5" aria-hidden="true">
-        <motion.div className="font-display flex w-max gap-10 whitespace-nowrap text-2xl tracking-tight text-[var(--muted)]" animate={reduce ? undefined : { x: ["0%", "-50%"] }} transition={{ duration: 36, ease: "linear", repeat: Infinity }}>
-          {[...MARQUEE, ...MARQUEE].map((m, i) => <span key={i} className="flex items-center gap-10">{m}<span className="h-1.5 w-1.5 rounded-full bg-current opacity-40" /></span>)}
-        </motion.div>
-      </div>
-
-      {/* folders */}
-      <section id="folders" className="mx-auto max-w-5xl px-6 py-28">
-        <motion.h2 {...reveal} className="font-display max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">Everything you need to judge the work, in four folders.</motion.h2>
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[var(--muted)]">
-          <p>Hover or tap to peek inside.</p>
-          <Link to="/work" className="font-medium text-[var(--fg)] underline underline-offset-4">See all work ↗</Link>
+      {/* work preview */}
+      <section id="work" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-t border-[var(--line)] pt-8">
+          <div>
+            <Label n="01">Work</Label>
+            <h2 className="font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">Selected work, by brand.</h2>
+          </div>
+          <Link to="/work" className="text-sm font-medium underline underline-offset-4">View all work ↗</Link>
         </div>
-        <div className="mt-14 grid gap-x-6 gap-y-10 sm:grid-cols-2">{FOLDERS.map((f) => <Folder key={f.title} f={f} />)}</div>
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2">
+          {preview.map((p, i) => <WorkCard key={p.id} p={p} i={i} />)}
+        </div>
+        <div className="mt-14 text-center">
+          <Link to="/work" className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-6 py-3 text-sm font-medium transition-colors hover:bg-[var(--fg)] hover:text-[var(--bg)]">See every project <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
+
+      {/* services */}
+      <section id="services" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24">
+        <motion.div {...reveal}>
+          <Label n="02">Services</Label>
+          <h2 className="font-display max-w-xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">What I make for you.</h2>
+        </motion.div>
+        <ul className="mt-12 grid border-l border-t border-[var(--line)] sm:grid-cols-2">
+          {SERVICES.map(([title, desc], i) => (
+            <motion.li key={title} {...reveal} transition={{ ...reveal.transition, delay: (i % 2) * 0.06 }}
+              className="border-b border-r border-[var(--line)] p-7 transition-colors hover:bg-[var(--tint)] sm:p-9">
+              <span className="text-xs tabular-nums text-[var(--muted)]">0{i + 1}</span>
+              <h3 className="font-display mt-6 text-2xl font-semibold tracking-tight">{title}</h3>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
+            </motion.li>
+          ))}
+        </ul>
       </section>
 
       {/* about */}
-      <section id="about" className="mx-auto grid max-w-5xl gap-12 px-6 pb-28 md:grid-cols-[1fr_1.4fr]">
+      <section id="about" className="mx-auto grid max-w-6xl scroll-mt-20 gap-14 px-6 pb-24 md:grid-cols-[0.8fr_1.2fr]">
         <motion.div {...reveal}>
-          {/* Uses the imported pfp.jpg */}
-          <div className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[2rem]" style={{ background: "linear-gradient(145deg,#C4B5FD,#FDA4AF 60%,#FDE047)" }}>
-            <span className="font-display text-7xl font-bold tracking-tighter text-[#111214]/80">EE</span>
-            <img src={PHOTO} alt="Elias E." onError={(e) => (e.currentTarget.style.display = "none")} className="absolute inset-0 h-full w-full object-cover" />
-            <Glass className="absolute inset-x-4 bottom-4 rounded-2xl px-4 py-3 text-sm text-[#111214]">Brand designer · Creative partner · Strategist</Glass>
+          <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[var(--line)]">
+            <img src={PHOTO} alt="Elias E." onError={(e) => (e.currentTarget.style.display = "none")} className="absolute inset-0 h-full w-full object-cover grayscale transition duration-700 hover:grayscale-0" />
           </div>
+          <p className="mt-3 text-xs text-[var(--muted)]">Elias E. — Brand designer · Creative partner · Strategist</p>
         </motion.div>
         <motion.div {...reveal} className="flex flex-col justify-center">
+          <Label n="03">About</Label>
           <h2 className="font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">I don't decorate companies. I help them decide who they are.</h2>
-          <div className="mt-6 max-w-lg space-y-4 text-lg leading-relaxed text-[var(--muted)]">
-            <p>Most founders don't have a design problem. They have a clarity problem that manifests as a design problem. My approach begins with the thought process, then make it impossible to ignore.</p>
+          <div className="mt-6 max-w-lg space-y-4 leading-relaxed text-[var(--muted)]">
+            <p>Most founders don't have a design problem. They have a clarity problem that manifests as a design problem. My approach begins with the thinking, then makes it impossible to ignore.</p>
             <p>I work with a small number of teams at a time, so the person you meet on the first call is the person doing the work.</p>
           </div>
-          <ul className="mt-8 grid gap-3 text-sm sm:grid-cols-3">
-            {["Strategy first, pixels second", "One senior hand, start to finish", "Honest feedback, early"].map((t) => <Glass as="li" key={t} className="rounded-2xl p-4 font-medium">{t}</Glass>)}
-          </ul>
+          <ol className="mt-10 border-t border-[var(--line)] text-sm">
+            {["Strategy first, pixels second", "One senior hand, start to finish", "Honest feedback, early"].map((t, i) => (
+              <li key={t} className="flex gap-6 border-b border-[var(--line)] py-4"><span className="tabular-nums text-[var(--muted)]">0{i + 1}</span>{t}</li>
+            ))}
+          </ol>
         </motion.div>
       </section>
 
       {/* process */}
-      <section id="process" className="mx-auto max-w-5xl px-6 pb-28">
-        <motion.h2 {...reveal} className="font-display max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">Four steps from fuzzy to unmistakable.</motion.h2>
-        <div ref={procRef} className="relative mt-14 pl-12 sm:pl-16">
-          <div className="absolute bottom-2 left-[1.15rem] top-2 w-px bg-[var(--line)] sm:left-[1.4rem]" />
-          <motion.div style={{ scaleY: pp, transformOrigin: "top" }} className="absolute bottom-2 left-[1.15rem] top-2 w-px bg-[var(--fg)] sm:left-[1.4rem]" />
+      <section id="process" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-24">
+        <motion.div {...reveal}>
+          <Label n="04">Process</Label>
+          <h2 className="font-display max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">Four steps from fuzzy to unmistakable.</h2>
+        </motion.div>
+        <div ref={procRef} className="relative mt-14 grid gap-12 pt-8 md:grid-cols-4 md:gap-8">
+          <div className="absolute inset-x-0 top-0 h-px bg-[var(--line)]" />
+          <motion.div style={{ scaleX: pp, transformOrigin: "left" }} className="absolute inset-x-0 top-0 h-px bg-[var(--fg)]" />
           {PROCESS.map(([t, d], i) => (
-            <motion.div key={t} {...reveal} className="relative pb-14 last:pb-0">
-              <span className="absolute -left-12 top-0 grid h-10 w-10 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] font-display text-sm font-semibold sm:-left-16 sm:h-11 sm:w-11">{i + 1}</span>
-              <h3 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{t}</h3>
-              <p className="mt-2 max-w-lg text-[var(--muted)]">{d}</p>
+            <motion.div key={t} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }}>
+              <span className="text-xs tabular-nums text-[var(--muted)]">0{i + 1}</span>
+              <h3 className="font-display mt-4 text-2xl font-semibold tracking-tight">{t}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{d}</p>
             </motion.div>
           ))}
         </div>
       </section>
 
-      {/* services */}
-      <section id="services" className="mx-auto max-w-5xl px-6 pb-28">
-        <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">How I help</h2>
-        <ul className="mt-8">
-          {SERVICES.map(([title, desc]) => (
-            <motion.li key={title} initial="rest" whileHover="hover" className="flex cursor-default flex-col gap-1 border-t border-[var(--line)] py-7 sm:flex-row sm:items-baseline sm:justify-between">
-              <motion.span variants={{ rest: { x: 0 }, hover: { x: 14 } }} transition={spring} className="font-display text-2xl tracking-tight sm:text-3xl">{title}</motion.span>
-              <span className="max-w-sm text-[var(--muted)]">{desc}</span>
-            </motion.li>
-          ))}
-          <li className="border-t border-[var(--line)]" />
-        </ul>
+      {/* kind words */}
+      <section id="kind-words" className="mx-auto max-w-6xl px-6 pb-24">
+        <Label n="05">Kind words</Label>
+        <Quotes />
       </section>
 
-      {/* testimonials */}
-      <section id="kind-words" className="pb-28">
-        <div className="mx-auto max-w-5xl px-6">
-          <motion.h2 {...reveal} className="font-display max-w-xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">What founders say after we ship.</motion.h2>
-          <p className="mt-3 text-sm text-[var(--muted)]">Drag to browse.</p>
-        </div>
-        <div ref={quoteBox} className="mx-auto mt-10 max-w-5xl overflow-hidden px-6">
-          <motion.div ref={quoteRow} drag="x" dragConstraints={{ left: -dragW, right: 0 }} dragElastic={0.12} className="flex w-max cursor-grab gap-5 active:cursor-grabbing">
-            {QUOTES.map((q, i) => (
-              <Glass key={i} whileHover={{ y: -4 }} className="flex h-72 w-[19rem] shrink-0 flex-col justify-between rounded-[2rem] p-7 sm:w-96">
-                <p className="text-lg leading-snug">“{q.q}”</p>
-                <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full text-sm font-semibold text-[#111214]" style={{ background: ["#C4B5FD", "#FDE047", "#BEF264", "#FDA4AF"][i % 4] }}>{q.n[0]}</span>
-                  <div className="text-sm"><p className="font-medium">{q.n}</p><p className="text-[var(--muted)]">{q.r}</p></div>
-                </div>
-              </Glass>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* contact CTA */}
-      <section className="px-4 pb-4 pt-0">
-        <motion.div initial={{ opacity: 0, scale: 0.97 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto max-w-5xl rounded-[2.5rem] bg-[var(--fg)] px-8 py-20 text-center text-[var(--bg)] sm:py-28">
-          <h2 className="font-display mx-auto max-w-2xl text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">Your next chapter deserves a sharper story.</h2>
-          <p className="mx-auto mt-6 max-w-md opacity-60">Share where the company is and where it needs to be. I'll tell you honestly whether I can help.</p>
-          <div className="mt-10"><Magnetic><Link to="/contact" className="inline-flex rounded-full bg-[var(--bg)] px-8 py-4 font-medium text-[var(--fg)]">Work with me</Link></Magnetic></div>
+      {/* contact */}
+      <section id="contact" className="px-4 pb-4">
+        <motion.div {...reveal} className="mx-auto max-w-6xl rounded-2xl bg-[var(--fg)] px-8 py-16 text-[var(--bg)] sm:px-14 sm:py-24">
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] opacity-60">Contact</p>
+          <h2 className="font-display mt-6 max-w-3xl text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">Let's make your brand impossible to ignore.</h2>
+          <p className="mt-6 max-w-md opacity-60">Share where the company is and where it needs to be. I'll tell you honestly whether I can help.</p>
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Magnetic strength={0.25}><Link to="/contact" className="inline-flex rounded-full bg-[var(--bg)] px-7 py-3.5 text-sm font-medium text-[var(--fg)]">Start a project</Link></Magnetic>
+            <a href={`mailto:${EMAIL}`} className="inline-flex rounded-full border border-current/30 px-7 py-3.5 text-sm font-medium transition-opacity hover:opacity-70">Email me</a>
+          </div>
         </motion.div>
       </section>
 
       {/* game: last section before the footer */}
-      <section id="play" className="mx-auto max-w-5xl px-6 pb-8 pt-28"><JellyGame /></section>
-        <p className="mx-auto max-w-5xl px-6 pb-32 pt-8 text-sm text-[var(--muted)] sm:pb-8">© {new Date().getFullYear()} Elias E.</p>
+      <section id="play" className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-8 pt-24"><Game /></section>
+      <p className="mx-auto max-w-6xl px-6 pb-32 pt-8 text-xs text-[var(--muted)] sm:pb-8">© {new Date().getFullYear()} Elias E.</p>
     </Layout>
   );
 }
